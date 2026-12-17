@@ -1,0 +1,8 @@
+package = "griffio.bookreviews.db.gen"
+
+# Pinned, not "auto": under auto the generated types would depend on whether
+# libpg_query happens to be installed on the machine that ran generate. Precise
+# proves outer-join sides and never-NULL expressions (count, EXISTS, ARRAY) that
+# conservative cannot, so this schema needs no `-- notnull:` at all. It needs
+# JDK 22+ in the Gradle daemon; see gradle/gradle-daemon-jvm.properties.
+nullability = "precise"
