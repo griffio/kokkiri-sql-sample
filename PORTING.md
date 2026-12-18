@@ -59,6 +59,9 @@ published anywhere yet. `pgdGenerate` writes into `build/generated/pgd/kotlin`
 and puts it on the main source set, so `compileKotlin` depends on it; `pgdCheck`
 joins the `check` lifecycle by itself.
 
+This records the original port setup. The current build uses the pgd v0.2.1 CLI
+through Gradle `Exec` tasks; see the setup instructions in [README.md](README.md).
+
 Migrations are now plain `.sql`, so a five-line `Copy` puts them on the
 classpath at `db/migration` where Flyway already looked. The `.sqm` → generated
 `.sql` → `migrationOutputDirectory` pipeline is gone; there is one copy of the

@@ -2,7 +2,7 @@
 
 A sample book-review site: the same application as
 [sqldelight-book-review-app](https://github.com/griffio/sqldelight-book-review-app),
-with its data layer rebuilt on **[pgd](../pg-describe)** (Kokkiri SQL) instead
+with its data layer rebuilt on **[pgd](https://github.com/griffio/kokkiri-sql)** (Kokkiri SQL) instead
 of SqlDelight. pgd has no SQL grammar — your migrations are applied to a real
 PostgreSQL and every query is described by the server itself, so whatever
 Postgres accepts is what the build accepts.
@@ -71,12 +71,16 @@ db/queries/users.sql:3:17: error [PGD1001] UserById: column "usernme" does not e
 
 ## Running
 
-Requires **JDK 25** and, for the app, PostgreSQL. The JDK floor is not the
-Kotlin toolchain: `db/pgd.toml` pins `nullability = "precise"`, which reaches
-libpg_query through Java's FFM API and so needs 22+ *in the Gradle daemon*,
-where `pgdCheck` and `pgdGenerate` run. `gradle/gradle-daemon-jvm.properties`
-pins that by auto-detection. Install libpg_query with `brew install libpg_query`
-(or your platform's package); without it the build stops with `PGD5002`.
+Requires **JDK 25** and PostgreSQL for running the app. The `pgd` v0.2.1 CLI's
+`precise` nullability mode uses libpg_query through Java's FFM API; Gradle runs
+the CLI with the daemon's JDK. The release archive includes the native parser.
+Gradle downloads the pinned release on first use, checks its SHA-256, and
+unpacks it under `.gradle/pgd/0.2.1/` in this project.
+The archive is about 115 MB, so the first `pgdCheck` or `pgdGenerate` needs
+network access. The project-local cache is ignored by Git and survives `clean`.
+
+To use an already installed CLI instead, set `PGD_CLI=/path/to/pgd` or pass
+`-PpgdCli=/path/to/pgd`; that override skips the project-local download.
 
 Database defaults: `jdbc:postgresql://localhost:5432/book-reviews`, user
 `postgres`, empty password — override with `DATABASE_URL`, `DATABASE_USER`,
@@ -106,8 +110,10 @@ createdb book-reviews-pgd
 DATABASE_URL=jdbc:postgresql://localhost:5432/book-reviews-pgd ./gradlew run
 ```
 
-pgd is consumed as a composite build, so **`../pg-describe` must be checked out
-next to this project**. Nothing is published to a repository.
+The Gradle plugin is not published, so this project runs the released CLI from
+Gradle `Exec` tasks. `pgdCheck` calls `pgd check --dir db`; `pgdGenerate` calls
+`pgd generate --dir db --out build/generated/pgd/kotlin`. The generated Kotlin
+directory is part of the main source set, and `check` depends on `pgdCheck`.
 
 ```sh
 ./gradlew pgdCheck     # verify every query against the migrations
