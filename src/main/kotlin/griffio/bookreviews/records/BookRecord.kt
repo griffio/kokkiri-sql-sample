@@ -1,5 +1,8 @@
 package griffio.bookreviews.records
 
+import griffio.bookreviews.db.gen.AuthorsAuthorId
+import griffio.bookreviews.db.gen.BooksBookId
+import griffio.bookreviews.db.gen.GenresGenreId
 import griffio.bookreviews.db.gen.allAuthors
 import griffio.bookreviews.db.gen.allGenres
 import griffio.bookreviews.db.gen.authorsForBook
@@ -22,7 +25,7 @@ import java.sql.Connection
 import java.time.OffsetDateTime
 
 data class Book(
-    val id: Long,
+    val id: BooksBookId,
     val title: String,
     val description: String?,
     val publishedYear: Int?,
@@ -33,16 +36,16 @@ data class Book(
 
 data class NewBook(val title: String, val description: String?, val publishedYear: Int?)
 
-data class Author(val id: Long, val name: String) {
+data class Author(val id: AuthorsAuthorId, val name: String) {
     companion object
 }
 
-data class Genre(val id: Long, val name: String) {
+data class Genre(val id: GenresGenreId, val name: String) {
     companion object
 }
 
 data class BookSummary(
-    val bookId: Long,
+    val bookId: BooksBookId,
     val title: String,
     val publishedYear: Int?,
     val avgRating: Double?,
@@ -72,8 +75,8 @@ enum class BookSort {
  */
 context(connection: Connection)
 fun Book.Companion.summaries(
-    genreId: Long? = null,
-    authorId: Long? = null,
+    genreId: GenresGenreId? = null,
+    authorId: AuthorsAuthorId? = null,
     search: String? = null,
     sort: BookSort = BookSort.TITLE,
     limit: Long? = null,
@@ -82,19 +85,18 @@ fun Book.Companion.summaries(
     connection.bookSummaries(genreId, authorId, search, sort.name.lowercase(), limit, offset, ::BookSummary)
 
 context(connection: Connection)
-fun Book.Companion.byId(bookId: Long): Book? =
+fun Book.Companion.byId(bookId: BooksBookId): Book? =
     connection.bookById(bookId, ::Book)
 
 /**
  * The collection goes over the wire as one `bigint[]`, bound with a single
- * `setArray` — see `= ANY($1::bigint[])` in books.sql. `List<Long?>` is pgd's
- * array element rule (a Postgres array may hold NULL in any slot); `List` is
- * covariant, so callers pass a plain `List<Long>` and a NULL element could only
- * ever match nothing.
+ * `setArray` — see `= ANY($1::bigint[])` in books.sql. pgd's array parameters
+ * stay `List<Long?>` (a Postgres array may hold NULL in any slot), so the
+ * [BooksBookId] wrappers are unwrapped at the generated boundary.
  */
 context(connection: Connection)
-fun Book.Companion.byIds(bookIds: List<Long>): List<Book> =
-    connection.booksByIds(bookIds, ::Book)
+fun Book.Companion.byIds(bookIds: List<BooksBookId>): List<Book> =
+    connection.booksByIds(bookIds.map { it.value }, ::Book)
 
 context(connection: Connection)
 fun Book.Companion.count(): Long =

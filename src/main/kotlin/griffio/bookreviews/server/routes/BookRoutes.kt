@@ -1,6 +1,9 @@
 package griffio.bookreviews.server.routes
 
 import griffio.bookreviews.db.context
+import griffio.bookreviews.db.gen.AuthorsAuthorId
+import griffio.bookreviews.db.gen.BooksBookId
+import griffio.bookreviews.db.gen.GenresGenreId
 import griffio.bookreviews.records.BookSort
 import griffio.bookreviews.server.currentUser
 import griffio.bookreviews.services.BookService
@@ -34,7 +37,7 @@ fun Route.bookRoutes(books: BookService) {
     }
     get("/books/{id}") {
         val me = call.currentUser
-        val bookId = call.parameters["id"]?.toLongOrNull()
+        val bookId = call.parameters["id"]?.toLongOrNull()?.let(::BooksBookId)
         val detail = bookId?.let { books.detail(it, me) }
         if (detail == null) {
             call.respondPage(me, "Not found", HttpStatusCode.NotFound) {
@@ -52,8 +55,8 @@ fun Route.bookRoutes(books: BookService) {
 }
 
 private fun Parameters.catalogQuery(): CatalogQuery = CatalogQuery.of(
-    genreId = this["genre"]?.toLongOrNull(),
-    authorId = this["author"]?.toLongOrNull(),
+    genreId = this["genre"]?.toLongOrNull()?.let(::GenresGenreId),
+    authorId = this["author"]?.toLongOrNull()?.let(::AuthorsAuthorId),
     search = this["q"],
     sort = BookSort.from(this["sort"]),
     page = this["page"]?.toIntOrNull(),

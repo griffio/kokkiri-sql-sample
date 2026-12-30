@@ -4,6 +4,7 @@
 -- score the better-rated book comes first, and a book nobody has rated comes
 -- after every rated one rather than before (DESC alone sorts NULL first).
 -- params: userId, limit
+-- key-param: userId = reviews.user_id
 WITH liked AS (
     SELECT book_id FROM reviews WHERE user_id = $1::bigint AND rating >= 4.0
 ), liked_genres AS (
@@ -36,6 +37,7 @@ LIMIT $2::bigint;
 -- likes to recommend from. Ties go to the more-reviewed book, then the title,
 -- so the cut made by LIMIT is the same on every run.
 -- params: userId, limit
+-- key-param: userId = reviews.user_id
 SELECT b.book_id, b.title,
        AVG(r.rating::FLOAT8) AS avg_rating,
        COUNT(r.review_id) AS review_count,

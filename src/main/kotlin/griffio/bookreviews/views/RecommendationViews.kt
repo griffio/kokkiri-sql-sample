@@ -18,7 +18,7 @@ fun FlowContent.recommendationsContent(recommendations: Recommendations) {
             div(classes = "grid") {
                 for (item in recommendations.items) {
                     div(classes = "card") {
-                        h3 { a(href = "/books/${item.bookId}") { +item.title } }
+                        h3 { a(href = "/books/${item.bookId.value}") { +item.title } }
                         item.authorNames.namesOrNull()?.let { p(classes = "meta") { +it } }
                         div(classes = "rating-row") { starDisplay(item.avgRating) }
                         p(classes = "badges") {
@@ -39,7 +39,7 @@ fun FlowContent.recommendationsContent(recommendations: Recommendations) {
             div(classes = "grid") {
                 for (item in recommendations.items) {
                     div(classes = "card") {
-                        h3 { a(href = "/books/${item.bookId}") { +item.title } }
+                        h3 { a(href = "/books/${item.bookId.value}") { +item.title } }
                         item.authorNames.namesOrNull()?.let { p(classes = "meta") { +it } }
                         div(classes = "rating-row") { starDisplay(item.avgRating) }
                         p(classes = "meta") {

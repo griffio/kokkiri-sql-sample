@@ -1,5 +1,6 @@
 package griffio.bookreviews.records
 
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.db.gen.authenticateUser
 import griffio.bookreviews.db.gen.emailExists
 import griffio.bookreviews.db.gen.insertUser
@@ -9,7 +10,7 @@ import java.sql.Connection
 import java.time.OffsetDateTime
 
 data class User(
-    val id: Long,
+    val id: UsersUserId,
     val username: String,
     val email: String,
     val createdAt: OffsetDateTime,
@@ -35,7 +36,7 @@ fun User.Companion.authenticate(username: String, password: String): User? =
         ?.let { User(checkNotNull(it.userId), checkNotNull(it.username), checkNotNull(it.email), checkNotNull(it.createdAt)) }
 
 context(connection: Connection)
-fun User.Companion.byId(userId: Long): User? =
+fun User.Companion.byId(userId: UsersUserId): User? =
     connection.userById(userId, ::User)
 
 /** Case-insensitive, matching the unique index on LOWER(username). */

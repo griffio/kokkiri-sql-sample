@@ -2,6 +2,7 @@ package griffio.bookreviews
 
 import de.infix.testBalloon.framework.core.testSuite
 import griffio.bookreviews.db.context
+import griffio.bookreviews.db.gen.BooksBookId
 import griffio.bookreviews.db.violatedUniqueConstraint
 import griffio.bookreviews.records.Author
 import griffio.bookreviews.records.Book
@@ -230,7 +231,7 @@ val RecordIntegrationTests by testSuite {
             // Unknown ids are simply absent; order comes from the query, not the argument.
             assertEquals(
                 listOf(dune.title, hobbit.title),
-                Book.byIds(listOf(hobbit.id, dune.id, -999L)).map { it.title },
+                Book.byIds(listOf(hobbit.id, dune.id, BooksBookId(-999L))).map { it.title },
             )
 
             // The case an expanded `IN (?,?,?)` cannot express: `IN ()` is a

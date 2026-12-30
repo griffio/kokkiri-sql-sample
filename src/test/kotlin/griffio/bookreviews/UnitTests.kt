@@ -1,6 +1,9 @@
 package griffio.bookreviews
 
 import de.infix.testBalloon.framework.core.testSuite
+import griffio.bookreviews.db.gen.AuthorsAuthorId
+import griffio.bookreviews.db.gen.GenresGenreId
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.records.BookSort
 import griffio.bookreviews.records.Rating
 import griffio.bookreviews.server.SESSION_LIFETIME
@@ -67,7 +70,7 @@ val ValidationTests by testSuite {
 
 val SessionTests by testSuite {
     test("a freshly issued session is live, and one past its lifetime is expired") {
-        assertFalse(UserSession.issue(1, "demo").isExpired)
+        assertFalse(UserSession.issue(UsersUserId(1), "demo").isExpired)
         val stale = Instant.now().minus(SESSION_LIFETIME).minusSeconds(60).epochSecond
         assertTrue(UserSession(1, "demo", issuedAt = stale).isExpired)
     }
@@ -95,7 +98,7 @@ val CatalogLinkTests by testSuite {
     }
 
     test("every non-default part of the view survives into the link, encoded") {
-        val query = CatalogQuery(genreId = 3, authorId = 7, search = "le guin & co", sort = BookSort.RATING, page = 2)
+        val query = CatalogQuery(genreId = GenresGenreId(3), authorId = AuthorsAuthorId(7), search = "le guin & co", sort = BookSort.RATING, page = 2)
         assertEquals("genre=3&author=7&q=le+guin+%26+co&sort=rating&page=2", query.toQueryString())
     }
 }

@@ -1,6 +1,7 @@
 package griffio.bookreviews.server.routes
 
 import griffio.bookreviews.db.context
+import griffio.bookreviews.db.gen.BooksBookId
 import griffio.bookreviews.records.CurrentUser
 import griffio.bookreviews.records.Rating
 import griffio.bookreviews.records.RatingSummary
@@ -42,7 +43,7 @@ fun Route.reviewRoutes(reviews: ReviewService) {
 
 private suspend fun ApplicationCall.submitReview(reviews: ReviewService) {
     val me = principal<UserSession>()?.toCurrentUser() ?: return respond(HttpStatusCode.Unauthorized)
-    val bookId = parameters["id"]?.toLongOrNull() ?: return respond(HttpStatusCode.NotFound)
+    val bookId = parameters["id"]?.toLongOrNull()?.let(::BooksBookId) ?: return respond(HttpStatusCode.NotFound)
     val params = receiveParameters()
     val rating = Rating.parse(params["rating"])
     validate {
@@ -58,7 +59,7 @@ private suspend fun ApplicationCall.submitReview(reviews: ReviewService) {
 
 private suspend fun ApplicationCall.removeReview(reviews: ReviewService) {
     val me = principal<UserSession>()?.toCurrentUser() ?: return respond(HttpStatusCode.Unauthorized)
-    val bookId = parameters["id"]?.toLongOrNull() ?: return respond(HttpStatusCode.NotFound)
+    val bookId = parameters["id"]?.toLongOrNull()?.let(::BooksBookId) ?: return respond(HttpStatusCode.NotFound)
     when (val outcome = reviews.remove(me, bookId)) {
         is ReviewOutcome.Removed -> respondAfterReview(me, bookId, null, outcome.summary, outcome.reviews)
         is ReviewOutcome.Saved -> respond(HttpStatusCode.NotFound)
@@ -68,7 +69,7 @@ private suspend fun ApplicationCall.removeReview(reviews: ReviewService) {
 
 private suspend fun ApplicationCall.respondAfterReview(
     me: CurrentUser,
-    bookId: Long,
+    bookId: BooksBookId,
     myReview: Review?,
     summary: RatingSummary,
     reviews: List<ReviewWithUser>,
@@ -83,6 +84,6 @@ private suspend fun ApplicationCall.respondAfterReview(
             reviewList(reviews, oob = true)
         }
     } else {
-        respondRedirect("/books/$bookId")
+        respondRedirect("/books/${bookId.value}")
     }
 }

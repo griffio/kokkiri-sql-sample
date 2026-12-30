@@ -49,9 +49,9 @@ ktor {
 
 // The pgd Gradle plugin is not published, so use the pinned CLI release.
 // The archive and unpacked CLI live in the ignored project-local .gradle directory.
-val pgdVersion = "0.2.1"
+val pgdVersion = "0.2.2"
 val pgdArchiveUrl = "https://github.com/griffio/kokkiri-sql/releases/download/v$pgdVersion/pgd.zip"
-val pgdArchiveSha256 = "ed74fc45326fe4b4f644a2a9c233e22d5af1deb0f0c0370e4b4c87fe4a69ac1d"
+val pgdArchiveSha256 = "ed42ae1af5fbb48e6a13343e1f121405f6fe6714fe3230e99cb8d28c2fe58d8a"
 val pgdCache = layout.projectDirectory.dir(".gradle/pgd/$pgdVersion")
 val pgdArchive = pgdCache.file("pgd.zip")
 val pgdDistribution = pgdCache.dir("dist")

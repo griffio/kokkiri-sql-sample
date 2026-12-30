@@ -1,5 +1,6 @@
 package griffio.bookreviews.views
 
+import griffio.bookreviews.db.gen.BooksBookId
 import griffio.bookreviews.records.CurrentUser
 import griffio.bookreviews.records.Rating
 import griffio.bookreviews.records.RatingSummary
@@ -82,7 +83,7 @@ fun TagConsumer<*>.avgRatingBlock(summary: RatingSummary, oob: Boolean = false) 
 }
 
 context(me: CurrentUser?)
-fun TagConsumer<*>.reviewPanel(bookId: Long, myReview: Review?) {
+fun TagConsumer<*>.reviewPanel(bookId: BooksBookId, myReview: Review?) {
     div(classes = "my-review") {
         id = "my-review"
         if (me == null) {
@@ -94,9 +95,9 @@ fun TagConsumer<*>.reviewPanel(bookId: Long, myReview: Review?) {
     }
 }
 
-fun FlowContent.reviewForm(bookId: Long, existing: Review?) {
-    form(action = "/books/$bookId/review", method = FormMethod.post, classes = "review-form") {
-        attributes["hx-put"] = "/books/$bookId/review"
+fun FlowContent.reviewForm(bookId: BooksBookId, existing: Review?) {
+    form(action = "/books/${bookId.value}/review", method = FormMethod.post, classes = "review-form") {
+        attributes["hx-put"] = "/books/${bookId.value}/review"
         attributes["hx-target"] = "#my-review"
         attributes["hx-swap"] = "outerHTML"
         div(classes = "error-slot") { id = "form-errors" }
@@ -109,8 +110,8 @@ fun FlowContent.reviewForm(bookId: Long, existing: Review?) {
         button(type = ButtonType.submit) { +(if (existing == null) "Post review" else "Update review") }
     }
     if (existing != null) {
-        form(action = "/books/$bookId/review/delete", method = FormMethod.post, classes = "inline") {
-            attributes["hx-delete"] = "/books/$bookId/review"
+        form(action = "/books/${bookId.value}/review/delete", method = FormMethod.post, classes = "inline") {
+            attributes["hx-delete"] = "/books/${bookId.value}/review"
             attributes["hx-confirm"] = "Delete your review?"
             attributes["hx-target"] = "#my-review"
             attributes["hx-swap"] = "outerHTML"

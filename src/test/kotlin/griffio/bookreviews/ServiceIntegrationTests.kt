@@ -1,6 +1,8 @@
 package griffio.bookreviews
 
 import de.infix.testBalloon.framework.core.testSuite
+import griffio.bookreviews.db.gen.BooksBookId
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.records.BookSort
 import griffio.bookreviews.records.CurrentUser
 import griffio.bookreviews.records.Rating
@@ -92,7 +94,7 @@ val ServiceIntegrationTests by testSuite {
         val me = demo()
         assertTrue(auth.isCurrent(me.userId, me.username))
         assertTrue(!auth.isCurrent(me.userId, "someone-else"))
-        assertTrue(!auth.isCurrent(-1, me.username))
+        assertTrue(!auth.isCurrent(UsersUserId(-1), me.username))
     }
 
     test("sorting, filtering, searching and paging the catalogue") {
@@ -156,7 +158,7 @@ val ServiceIntegrationTests by testSuite {
     }
 
     test("a review against a missing book is an outcome, not a foreign key error") {
-        assertIs<ReviewOutcome.BookNotFound>(reviews.submit(demo(), -1L, Rating(3.0), null))
+        assertIs<ReviewOutcome.BookNotFound>(reviews.submit(demo(), BooksBookId(-1), Rating(3.0), null))
     }
 
     test("recommendations are personal for a reader with likes and popular for a new one") {

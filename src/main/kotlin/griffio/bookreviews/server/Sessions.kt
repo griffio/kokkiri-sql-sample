@@ -1,5 +1,6 @@
 package griffio.bookreviews.server
 
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.records.CurrentUser
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -23,7 +24,9 @@ val SESSION_LIFETIME: Duration = Duration.ofDays(7)
 
 /**
  * The signed session cookie. [issuedAt] is epoch seconds; a cookie from before
- * it existed decodes with 0 and so has already expired.
+ * it existed decodes with 0 and so has already expired. [userId] stays a plain
+ * Long at this serialization boundary; the generated [UsersUserId] value class
+ * is deliberately not part of the cookie format.
  */
 @Serializable
 data class UserSession(val userId: Long, val username: String, val issuedAt: Long = 0) {
@@ -31,12 +34,12 @@ data class UserSession(val userId: Long, val username: String, val issuedAt: Lon
         get() = Instant.ofEpochSecond(issuedAt).plus(SESSION_LIFETIME).isBefore(Instant.now())
 
     companion object {
-        fun issue(userId: Long, username: String): UserSession =
-            UserSession(userId, username, Instant.now().epochSecond)
+        fun issue(userId: UsersUserId, username: String): UserSession =
+            UserSession(userId.value, username, Instant.now().epochSecond)
     }
 }
 
-fun UserSession.toCurrentUser(): CurrentUser = CurrentUser(userId, username)
+fun UserSession.toCurrentUser(): CurrentUser = CurrentUser(UsersUserId(userId), username)
 
 val ApplicationCall.isHtmx: Boolean
     get() = request.headers["HX-Request"] == "true"

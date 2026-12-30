@@ -5,6 +5,8 @@
 -- fall back to the title, and then the id, so page boundaries are stable.
 -- A NULL `limit` is no limit.
 -- params: genreId?, authorId?, search?, sort, limit?, offset
+-- key-param: genreId = book_genres.genre_id
+-- key-param: authorId = book_authors.author_id
 SELECT b.book_id, b.title, b.published_year,
        AVG(r.rating::FLOAT8) AS avg_rating,
        COUNT(r.review_id) AS review_count,
@@ -26,6 +28,7 @@ LIMIT $5::bigint OFFSET $6::bigint;
 
 -- name: BookById :one
 -- params: bookId
+-- key-param: bookId = books.book_id
 SELECT book_id, title, description, published_year, created_at
 FROM books
 WHERE book_id = $1::bigint;
@@ -44,12 +47,14 @@ ORDER BY title ASC;
 
 -- name: BookRatingSummary :exactlyone
 -- params: bookId
+-- key-param: bookId = books.book_id
 SELECT AVG(r.rating::FLOAT8) AS avg_rating, COUNT(r.review_id) AS review_count
 FROM reviews r
 WHERE r.book_id = $1::bigint;
 
 -- name: AuthorsForBook :many
 -- params: bookId
+-- key-param: bookId = books.book_id
 SELECT a.author_id, a.name
 FROM authors a
 JOIN book_authors ba ON ba.author_id = a.author_id
@@ -58,6 +63,7 @@ ORDER BY a.name ASC;
 
 -- name: GenresForBook :many
 -- params: bookId
+-- key-param: bookId = books.book_id
 SELECT g.genre_id, g.name
 FROM genres g
 JOIN book_genres bg ON bg.genre_id = g.genre_id
@@ -99,11 +105,15 @@ RETURNING genre_id, name;
 -- name: LinkAuthor :exec
 -- batch
 -- params: bookId, authorId
+-- key-param: bookId = book_authors.book_id
+-- key-param: authorId = book_authors.author_id
 INSERT INTO book_authors (book_id, author_id)
 VALUES ($1::bigint, $2::bigint);
 
 -- name: LinkGenre :exec
 -- batch
 -- params: bookId, genreId
+-- key-param: bookId = book_genres.book_id
+-- key-param: genreId = book_genres.genre_id
 INSERT INTO book_genres (book_id, genre_id)
 VALUES ($1::bigint, $2::bigint);

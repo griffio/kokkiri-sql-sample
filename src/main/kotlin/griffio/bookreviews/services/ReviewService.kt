@@ -1,6 +1,7 @@
 package griffio.bookreviews.services
 
 import griffio.bookreviews.db.Db
+import griffio.bookreviews.db.gen.BooksBookId
 import griffio.bookreviews.records.Book
 import griffio.bookreviews.records.CurrentUser
 import griffio.bookreviews.records.Rating
@@ -32,7 +33,7 @@ sealed interface ReviewOutcome {
 
 class ReviewService(private val db: Db) {
 
-    suspend fun submit(me: CurrentUser, bookId: Long, rating: Rating, body: String?): ReviewOutcome {
+    suspend fun submit(me: CurrentUser, bookId: BooksBookId, rating: Rating, body: String?): ReviewOutcome {
         validate {
             rule((body?.length ?: 0) <= 4000, "review must be at most 4000 characters")
         }
@@ -45,7 +46,7 @@ class ReviewService(private val db: Db) {
         }
     }
 
-    suspend fun remove(me: CurrentUser, bookId: Long): ReviewOutcome = db.transaction {
+    suspend fun remove(me: CurrentUser, bookId: BooksBookId): ReviewOutcome = db.transaction {
         val book = Book.byId(bookId) ?: return@transaction ReviewOutcome.BookNotFound
         Review.find(bookId, me.userId)?.delete()
         ReviewOutcome.Removed(book.ratingSummary(), Review.forBook(bookId))

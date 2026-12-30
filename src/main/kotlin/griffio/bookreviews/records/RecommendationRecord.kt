@@ -1,11 +1,12 @@
 package griffio.bookreviews.records
 
+import griffio.bookreviews.db.gen.BooksBookId
 import griffio.bookreviews.db.gen.recommendForUser
 import griffio.bookreviews.db.gen.topRatedBooks
 import java.sql.Connection
 
 data class RecommendedBook(
-    val bookId: Long,
+    val bookId: BooksBookId,
     val title: String,
     val sharedGenres: Long,
     val sharedAuthors: Long,
@@ -20,7 +21,7 @@ data class RecommendedBook(
 }
 
 data class TopRatedBook(
-    val bookId: Long,
+    val bookId: BooksBookId,
     val title: String,
     val avgRating: Double?,
     val reviewCount: Long,

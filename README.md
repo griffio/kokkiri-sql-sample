@@ -51,17 +51,19 @@ into `psql`:
 ```sql
 -- name: BookRatingSummary :exactlyone
 -- params: bookId
+-- key-param: bookId = books.book_id
 SELECT AVG(r.rating::FLOAT8) AS avg_rating, COUNT(r.review_id) AS review_count
 FROM reviews r
 WHERE r.book_id = $1::bigint;
 ```
 
-`pgdGenerate` turns that into a `Connection.bookRatingSummary(bookId: Long)`
+`pgdGenerate` turns that into a `Connection.bookRatingSummary(bookId: BooksBookId)`
 returning a non-null row — `avgRating: Double?`, and `reviewCount: Long`
 because `COUNT` cannot be NULL, which pgd proves rather than being told — plus a
-mapper overload for building your own class. A parameter written `genreId?` is
-a `Long?` that binds SQL NULL, so optional filters need no sentinel. Comment
-lines under the header become the function's KDoc and are not sent to Postgres.
+mapper overload for building your own class. A key parameter written `genreId?`
+is a `GenresGenreId?` that binds SQL NULL, so optional filters need no sentinel;
+an ordinary scalar parameter stays a plain `Long?`. Comment lines under the
+header become the function's KDoc and are not sent to Postgres.
 A wrong column name is a build failure:
 
 ```
@@ -71,11 +73,11 @@ db/queries/users.sql:3:17: error [PGD1001] UserById: column "usernme" does not e
 
 ## Running
 
-Requires **JDK 25** and PostgreSQL for running the app. The `pgd` v0.2.1 CLI's
+Requires **JDK 25** and PostgreSQL for running the app. The `pgd` v0.2.2 CLI's
 `precise` nullability mode uses libpg_query through Java's FFM API; Gradle runs
 the CLI with the daemon's JDK. The release archive includes the native parser.
 Gradle downloads the pinned release on first use, checks its SHA-256, and
-unpacks it under `.gradle/pgd/0.2.1/` in this project.
+unpacks it under `.gradle/pgd/0.2.2/` in this project.
 The archive is about 115 MB, so the first `pgdCheck` or `pgdGenerate` needs
 network access. The project-local cache is ignored by Git and survives `clean`.
 

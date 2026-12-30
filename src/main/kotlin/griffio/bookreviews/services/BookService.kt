@@ -1,6 +1,9 @@
 package griffio.bookreviews.services
 
 import griffio.bookreviews.db.Db
+import griffio.bookreviews.db.gen.AuthorsAuthorId
+import griffio.bookreviews.db.gen.BooksBookId
+import griffio.bookreviews.db.gen.GenresGenreId
 import griffio.bookreviews.records.Author
 import griffio.bookreviews.records.Book
 import griffio.bookreviews.records.BookSort
@@ -22,8 +25,8 @@ import java.sql.Connection
 
 /** What the reader asked the catalogue for. Blank search and pages below 1 are normalised away. */
 data class CatalogQuery(
-    val genreId: Long? = null,
-    val authorId: Long? = null,
+    val genreId: GenresGenreId? = null,
+    val authorId: AuthorsAuthorId? = null,
     val search: String? = null,
     val sort: BookSort = BookSort.TITLE,
     val page: Int = 1,
@@ -36,7 +39,7 @@ data class CatalogQuery(
         const val PAGE_SIZE = 24
         const val MAX_SEARCH_LENGTH = 200
 
-        fun of(genreId: Long?, authorId: Long?, search: String?, sort: BookSort, page: Int?): CatalogQuery =
+        fun of(genreId: GenresGenreId?, authorId: AuthorsAuthorId?, search: String?, sort: BookSort, page: Int?): CatalogQuery =
             CatalogQuery(
                 genreId = genreId,
                 authorId = authorId,
@@ -72,7 +75,7 @@ class BookService(private val db: Db) {
     /** One page of books, for the HTMX grid refresh. */
     suspend fun catalog(query: CatalogQuery): CatalogPage = db.transaction { page(query) }
 
-    suspend fun detail(bookId: Long, me: CurrentUser?): BookDetail? = db.transaction {
+    suspend fun detail(bookId: BooksBookId, me: CurrentUser?): BookDetail? = db.transaction {
         val book = Book.byId(bookId) ?: return@transaction null
         BookDetail(
             book = book,

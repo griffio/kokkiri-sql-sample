@@ -2,6 +2,7 @@ package griffio.bookreviews
 
 import griffio.bookreviews.db.Db
 import griffio.bookreviews.db.createDataSource
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.db.migrate
 import griffio.bookreviews.server.configureSessions
 import griffio.bookreviews.server.configureStatusPages
@@ -82,7 +83,7 @@ fun main() {
 
 fun Application.module(db: Db, sessionSecret: String, secureCookie: Boolean = false) {
     val auth = AuthService(db)
-    configureSessions(sessionSecret, secureCookie) { auth.isCurrent(it.userId, it.username) }
+    configureSessions(sessionSecret, secureCookie) { auth.isCurrent(UsersUserId(it.userId), it.username) }
     configureStatusPages()
     val books = BookService(db)
     val reviews = ReviewService(db)

@@ -1,6 +1,7 @@
 package griffio.bookreviews.services
 
 import griffio.bookreviews.db.Db
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.records.Author
 import griffio.bookreviews.records.Book
 import griffio.bookreviews.records.Genre
@@ -65,7 +66,7 @@ fun seed(db: Db) = db.transactionBlocking {
     val alice = NewUser("alice", "alice@example.com", "password123").insert()
     val bob = NewUser("bob", "bob@example.com", "password123").insert()
 
-    fun review(userId: Long, title: String, rating: Double, body: String? = null) {
+    fun review(userId: UsersUserId, title: String, rating: Double, body: String? = null) {
         Review(bookId = books.getValue(title).id, userId = userId, rating = Rating(rating), body = body).insert()
     }
 

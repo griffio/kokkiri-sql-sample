@@ -1,5 +1,8 @@
 package griffio.bookreviews.records
 
+import griffio.bookreviews.db.gen.BooksBookId
+import griffio.bookreviews.db.gen.ReviewsReviewId
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.db.gen.deleteReview
 import griffio.bookreviews.db.gen.findReview
 import griffio.bookreviews.db.gen.insertReview
@@ -11,9 +14,9 @@ import java.sql.Connection
 import java.time.OffsetDateTime
 
 data class Review(
-    val id: Long? = null,
-    val bookId: Long,
-    val userId: Long,
+    val id: ReviewsReviewId? = null,
+    val bookId: BooksBookId,
+    val userId: UsersUserId,
     val rating: Rating,
     val body: String?,
     val createdAt: OffsetDateTime? = null,
@@ -23,9 +26,9 @@ data class Review(
 }
 
 data class ReviewWithUser(
-    val id: Long,
-    val bookId: Long,
-    val userId: Long,
+    val id: ReviewsReviewId,
+    val bookId: BooksBookId,
+    val userId: UsersUserId,
     val username: String,
     val rating: Rating,
     val body: String?,
@@ -36,16 +39,17 @@ data class ReviewWithUser(
 /**
  * These two are the column adapter, written as ordinary Kotlin.
  *
- * pgd has no adapter mechanism: `rating` is a NUMERIC column, so it arrives as
- * a [BigDecimal] and the value class is rebuilt here. Because the generated
+ * pgd has no general adapter mechanism: `rating` is a NUMERIC column, so it
+ * arrives as a [BigDecimal] and the value class is rebuilt here. Key columns
+ * arrive as their schema-derived value classes already. Because the generated
  * query takes the mapper as a function type, the parameter list *is* a typed
  * contract against the query — add a column or make one nullable and these stop
  * compiling, which a runtime-injected adapter could never do.
  */
 private fun toReview(
-    reviewId: Long,
-    bookId: Long,
-    userId: Long,
+    reviewId: ReviewsReviewId,
+    bookId: BooksBookId,
+    userId: UsersUserId,
     rating: BigDecimal,
     body: String?,
     createdAt: OffsetDateTime,
@@ -53,9 +57,9 @@ private fun toReview(
 ): Review = Review(reviewId, bookId, userId, Rating.of(rating), body, createdAt, updatedAt)
 
 private fun toReviewWithUser(
-    reviewId: Long,
-    bookId: Long,
-    userId: Long,
+    reviewId: ReviewsReviewId,
+    bookId: BooksBookId,
+    userId: UsersUserId,
     username: String,
     rating: BigDecimal,
     body: String?,
@@ -82,9 +86,9 @@ fun Review.delete() {
 }
 
 context(connection: Connection)
-fun Review.Companion.find(bookId: Long, userId: Long): Review? =
+fun Review.Companion.find(bookId: BooksBookId, userId: UsersUserId): Review? =
     connection.findReview(bookId, userId, ::toReview)
 
 context(connection: Connection)
-fun Review.Companion.forBook(bookId: Long): List<ReviewWithUser> =
+fun Review.Companion.forBook(bookId: BooksBookId): List<ReviewWithUser> =
     connection.reviewsForBook(bookId, ::toReviewWithUser)

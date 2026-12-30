@@ -33,8 +33,8 @@ import kotlinx.html.span
 
 /** The query string that reproduces [this] catalogue view, defaults left out. */
 fun CatalogQuery.toQueryString(): String = listOfNotNull(
-    genreId?.let { "genre" to it.toString() },
-    authorId?.let { "author" to it.toString() },
+    genreId?.let { "genre" to it.value.toString() },
+    authorId?.let { "author" to it.value.toString() },
     search?.let { "q" to it },
     sort.takeUnless { it == BookSort.TITLE }?.let { "sort" to it.name.lowercase() },
     page.takeIf { it > 1 }?.let { "page" to it.toString() },
@@ -69,7 +69,7 @@ fun FlowContent.filterBar(filters: CatalogFilters, query: CatalogQuery) {
                     +"All genres"
                 }
                 for (genre in filters.genres) option {
-                    value = genre.id.toString()
+                    value = genre.id.value.toString()
                     selected = genre.id == genreId
                     +genre.name
                 }
@@ -84,7 +84,7 @@ fun FlowContent.filterBar(filters: CatalogFilters, query: CatalogQuery) {
                     +"All authors"
                 }
                 for (author in filters.authors) option {
-                    value = author.id.toString()
+                    value = author.id.value.toString()
                     selected = author.id == authorId
                     +author.name
                 }
@@ -140,7 +140,7 @@ private fun FlowContent.pageLink(target: CatalogQuery, text: String) {
 
 fun FlowContent.bookCard(book: BookSummary) {
     div(classes = "card") {
-        h3 { a(href = "/books/${book.bookId}") { +book.title } }
+        h3 { a(href = "/books/${book.bookId.value}") { +book.title } }
         p(classes = "meta") {
             val authors = book.authorNames.filterNotNull().joinToString(", ").ifEmpty { null }
             +listOfNotNull(authors, book.publishedYear?.toString()).joinToString(" · ")

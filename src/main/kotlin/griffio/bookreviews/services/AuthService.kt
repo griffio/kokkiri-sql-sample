@@ -1,6 +1,7 @@
 package griffio.bookreviews.services
 
 import griffio.bookreviews.db.Db
+import griffio.bookreviews.db.gen.UsersUserId
 import griffio.bookreviews.db.violatedUniqueConstraint
 import griffio.bookreviews.records.NewUser
 import griffio.bookreviews.records.User
@@ -56,7 +57,7 @@ class AuthService(private val db: Db) {
     }
 
     /** Whether a session still names a real user, the same one it was issued for. */
-    suspend fun isCurrent(userId: Long, username: String): Boolean = db.transaction {
+    suspend fun isCurrent(userId: UsersUserId, username: String): Boolean = db.transaction {
         User.byId(userId)?.username == username
     }
 

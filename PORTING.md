@@ -59,7 +59,7 @@ published anywhere yet. `pgdGenerate` writes into `build/generated/pgd/kotlin`
 and puts it on the main source set, so `compileKotlin` depends on it; `pgdCheck`
 joins the `check` lifecycle by itself.
 
-This records the original port setup. The current build uses the pgd v0.2.1 CLI
+This records the original port setup. The current build uses the pgd v0.2.2 CLI
 through Gradle `Exec` tasks; see the setup instructions in [README.md](README.md).
 
 Migrations are now plain `.sql`, so a five-line `Copy` puts them on the
@@ -216,7 +216,7 @@ to the generated query:
 
 ```kotlin
 private fun toReview(
-    reviewId: Long, bookId: Long, userId: Long, rating: BigDecimal,
+    reviewId: ReviewsReviewId, bookId: BooksBookId, userId: UsersUserId, rating: BigDecimal,
     body: String?, createdAt: OffsetDateTime, updatedAt: OffsetDateTime,
 ): Review = Review(reviewId, bookId, userId, Rating.of(rating), body, createdAt, updatedAt)
 ```
@@ -370,8 +370,9 @@ the port had worked around. All of them were fixed, in both repositories.
 
 Recorded in `../pg-describe/docs/PLAN.md` §22. Briefly:
 
-- **Nullable parameters**, `-- params: genreId?`. Typed `Long?`, bound as a typed
-  NULL. Removed the `-1` and `0` sentinels and every `NULLIF`.
+- **Nullable parameters**, `-- params: genreId?`. Typed `Long?` for a scalar, or
+  the key's value class (`GenresGenreId?`), and bound as a typed NULL. Removed
+  the `-1` and `0` sentinels and every `NULLIF`.
 - **Never-NULL expressions proven** under `precise`: `count`, `EXISTS`,
   `ARRAY(...)`, ungrouped count subqueries, `COALESCE` with a non-null argument,
   arithmetic over those, and CTE or subquery columns carrying them. Removed the
@@ -381,10 +382,14 @@ Recorded in `../pg-describe/docs/PLAN.md` §22. Briefly:
   `Nullability: precise, proved with libpg_query.` instead of leaving it to an
   INFO log.
 
-Not done, deliberately: pgd's mapper is still positional, so swapping two
-same-typed columns in a query — `review_id, book_id, user_id`, all `Long` —
-still compiles against `::Review`. Finding 8's "typed contract" covers types,
-not order.
+Not done in 0.2.1, now done in 0.2.2: pgd's mapper is positional, so swapping
+two same-typed key columns in a query — `review_id, book_id, user_id`, all
+`Long` — still compiled against `::Review`. Each single-column primary key now
+gets a schema-derived value class (`ReviewsReviewId`, `BooksBookId`,
+`UsersUserId`) used by direct result columns, foreign keys, and parameters named
+with `-- key-param:`, so that swap is a compile error too. The app carries the
+wrappers in its records and unwraps them only at the JDBC, URL and session
+boundaries.
 
 ### In the app
 

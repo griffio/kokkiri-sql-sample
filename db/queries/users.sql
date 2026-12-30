@@ -20,6 +20,7 @@ LEFT JOIN users u ON LOWER(u.username) = attempt.username;
 
 -- name: UserById :one
 -- params: userId
+-- key-param: userId = users.user_id
 SELECT user_id, username, email, created_at
 FROM users
 WHERE user_id = $1::bigint;
